@@ -12,6 +12,8 @@ Window-Switcher offers customizable hotkeys for quickly switching windows on Win
 
 **💡 Hold down the `Alt` key and tap the ``` `(Backtick)/Tab ``` key to cycle through windows/apps, Press ```Alt + `(Backtick)/Tab``` and release both keys to switch to the last active window/app.**
 
+**🖱️ While the app switcher is displayed, hover the mouse over an icon to select that app, or click an icon to switch to it immediately.**
+
 ## Installation
 
 1. **Download:** Visit the [Github Release](https://github.com/sigoden/windows-switcher/releases) and download the `windows-switcher.zip` file.
@@ -70,6 +72,18 @@ ignore_minimal = no
 # Only switch apps within the current virtual desktops: yes/no/auto
 only_current_desktop = auto
 ```
+
+## Building from Source
+
+`cargo build` produces `target\debug\window-switcher.exe` and `cargo build --release` produces `target\release\window-switcher.exe`. The executable reads `window-switcher.ini` from **its own directory**, not from the repository root, and `[switch-apps] enable` is `no` by default — so a fresh local build does not intercept `Alt+Tab`.
+
+To test app switching from a local build:
+
+1. Copy `window-switcher.ini` next to the built executable (`target\debug\window-switcher.ini` or `target\release\window-switcher.ini`) and set `enable = yes` under `[switch-apps]`.
+2. Quit any already-running instance (tray icon → Exit). A second instance aborts with `Another instance is running` because of the single-instance mutex, and the old instance keeps handling the hotkey.
+3. Launch the new executable. The config is only read at startup, so edit the file before starting the program.
+
+For diagnostics, set `[log] level = debug` and `[log] path = window-switcher.log` to write a log file next to the executable.
 
 ## Running as Administrator (Optional)
 

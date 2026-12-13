@@ -219,7 +219,7 @@ impl GdiAAPainter {
         self.show = false;
     }
 
-    pub fn find_clicked_app_index(&self, state: &SwitchAppsState) -> Option<usize> {
+    pub fn find_app_index_at_cursor(&self, state: &SwitchAppsState) -> Option<usize> {
         let cursor_pos = unsafe {
             let mut pos = POINT::default();
             let _ = GetCursorPos(&mut pos);

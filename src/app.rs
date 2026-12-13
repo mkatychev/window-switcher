@@ -21,8 +21,8 @@ use windows::Win32::{
         GetWindowLongPtrW, LoadCursorW, PostMessageW, PostQuitMessage, RegisterClassW,
         RegisterWindowMessageW, SetWindowLongPtrW, TranslateMessage, CS_HREDRAW, CS_VREDRAW,
         CW_USEDEFAULT, GWL_STYLE, HICON, HTCLIENT, IDC_ARROW, MSG, WINDOW_STYLE, WM_COMMAND,
-        WM_ERASEBKGND, WM_LBUTTONUP, WM_NCHITTEST, WM_RBUTTONUP, WNDCLASSW, WS_CAPTION,
-        WS_EX_LAYERED, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
+        WM_ERASEBKGND, WM_LBUTTONUP, WM_MOUSEMOVE, WM_NCHITTEST, WM_RBUTTONUP, WNDCLASSW,
+        WS_CAPTION, WS_EX_LAYERED, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
     },
 };
 
@@ -257,6 +257,10 @@ impl App {
             WM_NCHITTEST => {
                 return Ok(LRESULT(HTCLIENT as _));
             }
+            WM_MOUSEMOVE => {
+                let app = get_app(hwnd)?;
+                app.hover();
+            }
             WM_LBUTTONUP => {
                 let app = get_app(hwnd)?;
                 app.click();
@@ -446,11 +450,26 @@ impl App {
 
     fn click(&mut self) {
         if let Some(state) = self.switch_apps_state.as_mut() {
-            if let Some(i) = self.painter.find_clicked_app_index(state) {
+            if let Some(i) = self.painter.find_app_index_at_cursor(state) {
                 state.index = i;
                 self.do_switch_app();
             }
         }
+    }
+
+    fn hover(&mut self) {
+        let Some(state) = self.switch_apps_state.as_mut() else {
+            return;
+        };
+        let Some(i) = self.painter.find_app_index_at_cursor(state) else {
+            return;
+        };
+        if state.index == i {
+            return;
+        }
+        debug!("hover apps: new index:{i}");
+        state.index = i;
+        self.painter.paint(state);
     }
 
     fn do_switch_app(&mut self) {
